@@ -6,4 +6,6 @@
 | 09.12.2026 | Cemal Taştekin | Created private repository `vole-simulator` with README and Python .gitignore | 0.25 | [e28bde2](https://github.com/cemaltastekin977-droid/vole-simulator/commit/e28bde2) |
 | 09.12.2026 | Cemal Taştekin | Cloned repo, created required project structure (memory.py, cpu.py, float8.py, vole.py, tests/, samples/, docs/) | 0.5 | [0e98883](https://github.com/cemaltastekin977-droid/vole-simulator/commit/0e98883) |
 | 09.12.2026 | Cemal Taştekin | Wrote README (team roles, usage, structure) and started contribution log | 0.5 | [d54fac4](https://github.com/cemaltastekin977-droid/vole-simulator/commit/d54fac4) |
-| 09.12.2026 | Cemal Taştekin | Invited team members, updated contribution log | 0.25 | (bu commit'ten sonra ekle) |
+| 09.12.2026 | Cemal Taştekin | Invited team members, updated contribution log | 0.25 | [4438bc7](https://github.com/cemaltastekin977-droid/vole-simulator/commit/4438bc7)|
+| 09.12.2026 | Cemal Taştekin | Proposed module interfaces in README (team agreement) | 0.5 | |
+| 09.12.2026 | Cemal Taştekin | Created float8.py with module header, set up VS Code Source Control | 0.25 | |
