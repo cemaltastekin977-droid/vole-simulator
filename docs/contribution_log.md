@@ -11,3 +11,5 @@
 | 09.12.2026 | Cemal Taştekin | Created float8.py with module header, set up VS Code Source Control | 0.25 | |
 | 09.12.2026 | Ali Haydar Türkmenoğlu | Accepted GitHub invitation, signed in to GitHub, cloned repo, set up Git user name and email | 0.5 | - |
 | 09.12.2026 | Ali Haydar Türkmenoğlu | Added file header comment to cpu.py (role, op-codes, step limit) | 0.25 | [8d51bd0](https://github.com/cemaltastekin977-droid/vole-simulator/commit/8d51bd0) |
+| 09.12.2026 | Engin Gökçe | Installed Git, configured Git user name and e-mail, cloned the repository in VS Code | 0.5 | - |
+| 09.12.2026 | Engin Gökçe | Added module header comments to memory.py and vole.py | 0.25 | [c9820e2](https://github.com/cemaltastekin977-droid/vole-simulator/commit/c9820e2) |
