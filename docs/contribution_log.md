@@ -2,5 +2,8 @@
 
 | Date | Member | What was done | Hours | Commit link |
 |------|--------|---------------|-------|-------------|
-| 09.12.2026 | Cemal Taştekin | Created repository and project structure | 1 | |
-| 09.12.2026 | Cemal Taştekin | Added team roles to README and contribution log | 0.5 | |
+| 09.12.2026 | Cemal Taştekin | Created GitHub account, set up Git and VS Code (GitHub sign-in, git config) | 0.5 | - |
+| 09.12.2026 | Cemal Taştekin | Created private repository `vole-simulator` with README and Python .gitignore | 0.25 | [e28bde2](https://github.com/cemaltastekin977-droid/vole-simulator/commit/e28bde2) |
+| 09.12.2026 | Cemal Taştekin | Cloned repo, created required project structure (memory.py, cpu.py, float8.py, vole.py, tests/, samples/, docs/) | 0.5 | [0e98883](https://github.com/cemaltastekin977-droid/vole-simulator/commit/0e98883) |
+| 09.12.2026 | Cemal Taştekin | Wrote README (team roles, usage, structure) and started contribution log | 0.5 | [d54fac4](https://github.com/cemaltastekin977-droid/vole-simulator/commit/d54fac4) |
+| 09.12.2026 | Cemal Taştekin | Invited team members, updated contribution log | 0.25 | (bu commit'ten sonra ekle) |
