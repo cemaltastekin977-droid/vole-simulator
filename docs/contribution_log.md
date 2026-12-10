@@ -14,3 +14,4 @@
 | 09.12.2026 | Engin Gökce | Installed Git, configured Git user name and e-mail, cloned the repository in VS Code | 0.5 | - |
 | 09.12.2026 | Engin Gökce | Added module header comments to memory.py and vole.py | 0.25 | [c9820e2](https://github.com/cemaltastekin977-droid/vole-simulator/commit/c9820e2) |
 | 10.12.2026 | Ali Haydar Türkmenoğlu | Added CPU class and init to cpu.py | 0.5 | [cbc0b2a] (https://github.com/cemaltastekin977-droid/vole-simulator/commits/main/) |
+| 10.12.2026 | Engin Gökce | Wrote Memory class: read, write (8-bit masking), load_byte, changed-cell tracking | 1 | [99d6d97](https://github.com/cemaltastekin977-droid/vole-simulator/commit/99d6d97) |
