@@ -34,4 +34,13 @@ def load_program(memory, filename):
             if ":" not in text:
                 errors.append(f"Line {line_no}: missing ':' in '{text}'")
                 continue
+            addr_text, value_text = text.split(":", 1)
+            addr_text = addr_text.strip()
+            value_text = value_text.strip()
+            try:
+                addr = int(addr_text, 16)
+                value = int(value_text, 16)
+            except ValueError:
+                errors.append(f"Line {line_no}: invalid hex value '{text}'")
+                continue
     return errors
