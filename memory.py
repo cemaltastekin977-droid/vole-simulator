@@ -22,3 +22,11 @@ class Memory:
         clean_addr = addr & 0xFF
         clean_value = value & 0xFF
         self.cells[clean_addr] = clean_value
+
+
+def load_program(memory, filename):
+    errors = []
+    with open(filename) as f:
+        for line_no, line in enumerate(f, start=1):
+            print(line_no, line)
+    return errors
