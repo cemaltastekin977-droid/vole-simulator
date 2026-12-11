@@ -28,5 +28,8 @@ def load_program(memory, filename):
     errors = []
     with open(filename) as f:
         for line_no, line in enumerate(f, start=1):
-            print(line_no, line)
+            text = line.split(";")[0].strip()
+            if text == "":
+                continue
+            print(line_no, text)
     return errors
