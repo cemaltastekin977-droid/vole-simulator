@@ -16,4 +16,4 @@
 | 10.12.2026 | Ali Haydar Türkmenoğlu | Added CPU class and init to cpu.py | 0.5 | [cbc0b2a](https://github.com/cemaltastekin977-droid/vole-simulator/commits/main/) |
 | 10.12.2026 | Cemal Taştekin (C) | float8.py: wrote decode_float8 function, verified with textbook examples (p.68, Q1); fixed indentation error | 1.5 | [6634c77](COMMIT_LINK) |
 | 10.12.2026 | Engin Gökce | Wrote Memory class: read, write (8-bit masking), load_byte, changed-cell tracking | 1 | [99d6d97](https://github.com/cemaltastekin977-droid/vole-simulator/commit/99d6d97) |
-
+| 11.12.2026 | Ali Haydar Türkmenoğlu | Added fetch step in CPU.run (read 2 bytes, combine into IR, increment PC) | 0.5 | [https://github.com/cemaltastekin977-droid/vole-simulator/commit/26017d972e85724bf4062805f2c0b1b2992c7a8e] |
