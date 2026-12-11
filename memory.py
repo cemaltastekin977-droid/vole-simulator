@@ -31,5 +31,7 @@ def load_program(memory, filename):
             text = line.split(";")[0].strip()
             if text == "":
                 continue
-            print(line_no, text)
+            if ":" not in text:
+                errors.append(f"Line {line_no}: missing ':' in '{text}'")
+                continue
     return errors
