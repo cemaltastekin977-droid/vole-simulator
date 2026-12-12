@@ -59,3 +59,20 @@ def load_program(memory, filename):
             else:
                 errors.append(f"Line {line_no}: invalid value length '{text}'")
     return errors
+
+
+def execute_memory_op(cpu, ir):
+    opcode = ir >> 12
+    r = (ir >> 8) & 0xF
+    x = (ir >> 4) & 0xF
+    s = ir & 0xF
+    xy = ir & 0xFF
+    if opcode == 0x1:
+        cpu.registers[r] = cpu.memory.read(xy)
+        return f"R{r:X}={cpu.registers[r]:02X}"
+    elif opcode == 0x2:
+        cpu.registers[r] = xy
+        return f"R{r:X}={cpu.registers[r]:02X}"
+    elif opcode == 0x3:
+        cpu.memory.write(xy, cpu.registers[r])
+        return f"[{xy:02X}]={cpu.registers[r]:02X}"
