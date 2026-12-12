@@ -37,6 +37,9 @@ def load_program(memory, filename):
             addr_text, value_text = text.split(":", 1)
             addr_text = addr_text.strip()
             value_text = value_text.strip()
+            if len(addr_text) != 2:
+                errors.append(f"Line {line_no}: invalid address '{text}'")
+                continue
             try:
                 addr = int(addr_text, 16)
                 value = int(value_text, 16)
@@ -48,4 +51,6 @@ def load_program(memory, filename):
             elif len(value_text) == 4:
                 memory.load_byte(addr, value >> 8)
                 memory.load_byte(addr + 1, value & 0xFF)
+            else:
+                errors.append(f"Line {line_no}: invalid value length '{text}'")
     return errors
