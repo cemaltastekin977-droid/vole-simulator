@@ -43,4 +43,9 @@ def load_program(memory, filename):
             except ValueError:
                 errors.append(f"Line {line_no}: invalid hex value '{text}'")
                 continue
+            if len(value_text) == 2:
+                memory.load_byte(addr, value)
+            elif len(value_text) == 4:
+                memory.load_byte(addr, value >> 8)
+                memory.load_byte(addr + 1, value & 0xFF)
     return errors
