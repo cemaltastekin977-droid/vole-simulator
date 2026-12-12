@@ -26,7 +26,12 @@ class Memory:
 
 def load_program(memory, filename):
     errors = []
-    with open(filename) as f:
+    try:
+        f = open(filename)
+    except FileNotFoundError:
+        errors.append(f"File not found: '{filename}'")
+        return errors
+    with f:
         for line_no, line in enumerate(f, start=1):
             text = line.split(";")[0].strip()
             if text == "":
