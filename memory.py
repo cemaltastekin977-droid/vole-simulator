@@ -76,3 +76,9 @@ def execute_memory_op(cpu, ir):
     elif opcode == 0x3:
         cpu.memory.write(xy, cpu.registers[r])
         return f"[{xy:02X}]={cpu.registers[r]:02X}"
+    elif opcode == 0xD:
+        cpu.registers[r] = cpu.memory.read(cpu.registers[s])
+        return f"R{r:X}={cpu.registers[r]:02X}"
+    elif opcode == 0xE:
+        cpu.memory.write(cpu.registers[s], cpu.registers[r])
+        return f"[{cpu.registers[s]:02X}]={cpu.registers[r]:02X}"
