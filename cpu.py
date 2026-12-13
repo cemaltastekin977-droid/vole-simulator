@@ -25,6 +25,7 @@ class CPU:
             xy = self.ir & 0xFF
 
             steps += 1
+            self.trace.append(f"PC={current_pc:02X} IR={self.ir:04X} OP={opcode:01X} R={r:01X} S={s:01X} T={t:01X} XY={xy:02X}")
 
             if opcode == 0x4:
                 # 40RS: R register'ını S register'ına kopyala
