@@ -1,5 +1,6 @@
 # memory.py - Memory, loader and file reading (Role A: Engin Gökce)
 # 256 memory cells (00-FF), each 1 byte. Opcodes: 1, 2, 3, D, E, F
+from float8 import decode_float8_bitwise
 
 class Memory:
     def __init__(self, size=256):
@@ -82,3 +83,20 @@ def execute_memory_op(cpu, ir):
     elif opcode == 0xE:
         cpu.memory.write(cpu.registers[s], cpu.registers[r])
         return f"[{cpu.registers[s]:02X}]={cpu.registers[r]:02X}"
+    elif opcode == 0xF:
+        value = cpu.registers[r]
+        if s == 0:
+            text = f"{value:02X}"
+        elif s == 1:
+            if value >= 128:
+                text = str(value - 256)
+            else:
+                text = str(value)
+        elif s == 2:
+            text = chr(value)
+        elif s == 3:
+            text = str(decode_float8_bitwise(value))
+        else:
+            text = f"{value:02X}"
+        cpu.output.append(text)
+        return f"output: {text}"
