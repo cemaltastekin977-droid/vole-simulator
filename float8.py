@@ -1,7 +1,5 @@
 # float8.py - 8-bit floating point (Role C: Cemal Taştekin)
 # Format: 1 sign bit, 3-bit exponent (excess-4), 4-bit mantissa
-
-
 def extract_fields_bitwise(byte_val):
     if isinstance(byte_val, str):
         if len(byte_val) != 8 or not all(b in "01" for b in byte_val):
