@@ -1,7 +1,5 @@
 # float8.py - 8-bit floating point (Role C: Cemal Taştekin)
 # Format: 1 sign bit, 3-bit exponent (excess-4), 4-bit mantissa
-
-
 def extract_fields_bitwise(byte_val):
     if isinstance(byte_val, str):
         if len(byte_val) != 8 or not all(b in "01" for b in byte_val):
@@ -84,11 +82,11 @@ if __name__ == "__main__":
         else:
             print(f"encode({val}) -> {enc}")
     add_testleri = [
-        ("01101010", "00101000"),  # 2.5 + 0.125 -> 2.5 (p.68)
-        ("00101000", "00101000"),  # 0.125 + 0.125 -> 0.25 (p.68)
-        ("00111000", "01101010"),  # 0.25 + 2.5 -> 2.75 (p.68)
-        ("11101010", "10101000"),  # -2.5 + -0.125 -> -2.5
-        ("01111100", "01111100"),  # 6 + 6 -> FLOAT OVERFLOW
+        ("01101010", "00101000")
+        ("00101000", "00101000") 
+        ("00111000", "01101010") 
+        ("11101010", "10101000")  
+        ("01111100", "01111100")  
     ]
     for a, b in add_testleri:
         res = add_float8_bitwise(int(a, 2), int(b, 2))
