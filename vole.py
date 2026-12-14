@@ -33,6 +33,13 @@ def main():
         regs.append(f"R{i:X}={cpu.registers[i]:02X}")
     print("  " + " ".join(regs[:8]))
     print("  " + " ".join(regs[8:]))
+    if memory.dirty_addrs:
+        cells = []
+        for a in sorted(memory.dirty_addrs):
+            cells.append(f"[{a:02X}]={memory.read(a):02X}")
+        print("  Changed memory: " + " ".join(cells))
+    else:
+        print("  Changed memory: none")
 
 if __name__ == "__main__":
     main()
