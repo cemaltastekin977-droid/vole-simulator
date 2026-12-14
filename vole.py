@@ -21,7 +21,11 @@ def main():
             print(f"  {e}")
         print(f"{len(errors)} error(s) found. Program not run.")
         return
-
+    cpu = CPU(memory)
+    result = cpu.run()
+    print("OUTPUT:")
+    for line in cpu.output:
+        print(f"  {line}")
 
 if __name__ == "__main__":
     main()
