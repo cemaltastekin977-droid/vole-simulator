@@ -32,7 +32,7 @@ class CPU:
 
             elif opcode == 0x4:
                 # 40RS: R register'ını S register'ına kopyala
-                self.registers[s] = self.registers[r]
+                self.registers[t] = self.registers[s]
             elif opcode == 0x5:
                 # 5RST: S + T (ikiye tümleyen 8-bit) -> R; taşmada programı durdurma
                 val_s = self.registers[s] & 0xFF
