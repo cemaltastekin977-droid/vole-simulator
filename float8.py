@@ -5,16 +5,23 @@ def extract_fields_bitwise(byte_val):
         if len(byte_val) != 8 or not all(b in "01" for b in byte_val):
             raise ValueError("Lütfen 8 bitlik sayı girin")
         byte_val = int(byte_val, 2)
+    byte_val = int(byte_val) & 0xFF
     sign_bit = (byte_val >> 7) & 0b1
     exp_bits = (byte_val >> 4) & 0b00000111
     mant_bits = byte_val & 0b00001111
     return sign_bit, exp_bits, mant_bits
+
+
 def decode_float8_bitwise(byte_val):
     sign_bit, exp_bits, mant_bits = extract_fields_bitwise(byte_val)
+    if mant_bits == 0:
+        return 0.0
     sign = -1 if sign_bit == 1 else 1
     exponent = exp_bits - 4
     mantissa = mant_bits / 16.0
     return sign * mantissa * (2 ** exponent)
+
+
 def encode_float8_bitwise(value):
     # Zero is a special case: all bits 0 (textbook p.66)
     if value == 0:
@@ -26,7 +33,7 @@ def encode_float8_bitwise(value):
         mag /= 2.0
         exponent += 1
         if exponent > 3:
-            return "FLOAT OVERFLOW"
+            raise OverflowError("FLOAT OVERFLOW")
     while mag < 0.5:
         mag *= 2.0
         exponent -= 1
@@ -35,39 +42,74 @@ def encode_float8_bitwise(value):
     # Truncate: int() drops extra bits, no rounding (textbook p.126)
     mant_bits = int(mag * 16) & 0b00001111
     exp_bits = (exponent + 4) & 0b00000111
-    # Combine fields: sign, exponent, mantissa
     byte_val = (sign_bit << 7) | (exp_bits << 4) | mant_bits
     return byte_val
+
+
+# Önce tam topla, sonra kes (kitap s. 68)
+GUARD = 8
+TOP_BIT = 0b1000 << GUARD
+LIMIT = 0b10000 << GUARD
+
+
 def add_float8_bitwise(byte_a, byte_b):
-    if byte_a == 0:
-        return byte_b
-    if byte_b == 0:
-        return byte_a
+    byte_a = int(byte_a) & 0xFF
+    byte_b = int(byte_b) & 0xFF
+
     sign_a, exp_bits_a, mant_a = extract_fields_bitwise(byte_a)
     sign_b, exp_bits_b, mant_b = extract_fields_bitwise(byte_b)
-    if sign_a != sign_b:
-        raise ValueError("Bu fonksiyon şu an sadece aynı işaretli sayıları destekler.")
+
+    if mant_a == 0 and mant_b == 0:
+        return 0
+
     exp_a = exp_bits_a - 4
     exp_b = exp_bits_b - 4
+
+    mant_a <<= GUARD
+    mant_b <<= GUARD
+
     if exp_a < exp_b:
-        diff = exp_b - exp_a
-        mant_a >>= diff
+        mant_a >>= exp_b - exp_a
         res_exp = exp_b
     elif exp_b < exp_a:
-        diff = exp_a - exp_b
-        mant_b >>= diff
+        mant_b >>= exp_a - exp_b
         res_exp = exp_a
     else:
         res_exp = exp_a
-    mant_sum = mant_a + mant_b
-    if mant_sum >= 16:
-        mant_sum >>= 1
+
+    if sign_a == sign_b:
+        mant_res = mant_a + mant_b
+        res_sign = sign_a
+    elif mant_a > mant_b:
+        mant_res = mant_a - mant_b
+        res_sign = sign_a
+    elif mant_b > mant_a:
+        mant_res = mant_b - mant_a
+        res_sign = sign_b
+    else:
+        return 0
+
+    while mant_res >= LIMIT:
+        mant_res >>= 1
         res_exp += 1
+    while (mant_res & TOP_BIT) == 0:
+        mant_res <<= 1
+        res_exp -= 1
+
     if res_exp > 3:
-        return "FLOAT OVERFLOW"
+        raise OverflowError("FLOAT OVERFLOW")
+    if res_exp < -4:
+        return 0
+
+    # Kes, yuvarlama yok (kitap s. 66)
+    mant_bits = (mant_res >> GUARD) & 0b00001111
     exp_bits = (res_exp + 4) & 0b00000111
-    mant_bits = mant_sum & 0b00001111
-    return (sign_a << 7) | (exp_bits << 4) | mant_bits
+    return (res_sign << 7) | (exp_bits << 4) | mant_bits
+
+
+add = add_float8_bitwise
+
+
 # Tests (textbook p.65-68)
 if __name__ == "__main__":
     ornekler = ["01001010", "01101101", "00111001", "11011100", "10101011"]
@@ -76,21 +118,24 @@ if __name__ == "__main__":
 
     encode_testleri = [1.125, 0.375, 2.625, 0, -3.5, 100, 0.001]
     for val in encode_testleri:
-        enc = encode_float8_bitwise(val)
-        if isinstance(enc, int):
+        try:
+            enc = encode_float8_bitwise(val)
             print(f"encode({val}) -> {enc:08b} (0x{enc:02X}, dec={decode_float8_bitwise(enc)})")
-        else:
-            print(f"encode({val}) -> {enc}")
+        except OverflowError:
+            print(f"encode({val}) -> FLOAT OVERFLOW")
+
     add_testleri = [
-        ("01101010", "00101000")
-        ("00101000", "00101000") 
-        ("00111000", "01101010") 
-        ("11101010", "10101000")  
-        ("01111100", "01111100")  
+        ("01101010", "00101000"),
+        ("00101000", "00101000"),
+        ("00111000", "01101010"),
+        ("11101010", "10101000"),
+        ("01111100", "01111100"),
+        ("01101011", "11101010"),
+        ("01101010", "11101010"),
     ]
     for a, b in add_testleri:
-        res = add_float8_bitwise(int(a, 2), int(b, 2))
-        if isinstance(res, int):
+        try:
+            res = add_float8_bitwise(int(a, 2), int(b, 2))
             print(f"{a} + {b} -> {res:08b} (dec={decode_float8_bitwise(res)})")
-        else:
-            print(f"{a} + {b} -> {res}")
+        except OverflowError:
+            print(f"{a} + {b} -> FLOAT OVERFLOW")
