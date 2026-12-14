@@ -1,2 +1,27 @@
 # vole.py - Command line and output (Role A: Engin Gökce)
 # Usage: python vole.py program.txt [--trace] [--start XY]
+
+import sys
+from memory import Memory, load_program
+from cpu import CPU
+
+
+def main():
+    args = sys.argv[1:]
+    if len(args) == 0:
+        print("Usage: python vole.py program.txt [--trace] [--start XY]")
+        return
+    filename = args[0]
+    trace = "--trace" in args
+    memory = Memory()
+    errors = load_program(memory, filename)
+    if errors:
+        print("LOAD ERRORS:")
+        for e in errors:
+            print(f"  {e}")
+        print(f"{len(errors)} error(s) found. Program not run.")
+        return
+
+
+if __name__ == "__main__":
+    main()
