@@ -3,8 +3,8 @@
 
 GUARD_BITS = 4
 GUARD_MASK = (1 << GUARD_BITS) - 1
-NORM_ONE = 1 << (3 + GUARD_BITS)  # 4-bit mantisin 4 bit genişletilmiş halindeki en yüksek bit (bit 7 -> 0b10000000)
-OVERFLOW_LIMIT = 1 << (4 + GUARD_BITS)  # 16 << 4 = 256
+NORM_ONE = 1 << (3 + GUARD_BITS)
+OVERFLOW_LIMIT = 1 << (4 + GUARD_BITS)
 
 
 def extract_fields_bitwise(byte_val):
@@ -49,7 +49,6 @@ def encode_float8_bitwise(value):
     # Truncate: int() drops extra bits, no rounding (textbook p.126)
     mant_bits = int(mag * 16) & 0b00001111
     exp_bits = (exponent + 4) & 0b00000111
-    # Combine fields: sign, exponent, mantissa
     byte_val = (sign_bit << 7) | (exp_bits << 4) | mant_bits
     return byte_val
 
@@ -58,7 +57,6 @@ def add_float8_bitwise(byte_a, byte_b):
     byte_a = int(byte_a) & 0xFF
     byte_b = int(byte_b) & 0xFF
 
-    # Sadeleştirilmiş sıfır kontrolleri: tümü 0 -> 00000000
     if byte_a == 0 and byte_b == 0:
         return 0
     if byte_a == 0:
@@ -79,11 +77,9 @@ def add_float8_bitwise(byte_a, byte_b):
     exp_a = exp_bits_a - 4
     exp_b = exp_bits_b - 4
 
-    # Hizalamadan önce mantilleri koruma bitleriyle genişlet
     mant_a <<= GUARD_BITS
     mant_b <<= GUARD_BITS
 
-    # 1. Üsleri hizala: küçük üslü sayının mantisini sağa kaydır
     if exp_a < exp_b:
         diff = exp_b - exp_a
         mant_a >>= diff
@@ -95,7 +91,6 @@ def add_float8_bitwise(byte_a, byte_b):
     else:
         res_exp = exp_a
 
-    # 2. İşaret durumuna göre büyüklük işlemini yap
     if sign_a == sign_b:
         mag_res = mant_a + mant_b
         res_sign = sign_a
@@ -107,10 +102,8 @@ def add_float8_bitwise(byte_a, byte_b):
             mag_res = mant_b - mant_a
             res_sign = sign_b
         else:
-            # Eşit büyüklükte zıt işaretli sayılar -> 00000000 (eksi sıfır üretme)
             return 0
 
-    # 3. Tek birleşik normalizasyon: taşma varsa sağa kaydır, küçükse sola kaydır
     while mag_res >= OVERFLOW_LIMIT:
         mag_res >>= 1
         res_exp += 1
@@ -124,17 +117,14 @@ def add_float8_bitwise(byte_a, byte_b):
     if res_exp > 3:
         raise OverflowError("FLOAT OVERFLOW")
 
-    # 4. Kesme (guard bitlerini atma) ve paketleme
     mant_bits = (mag_res >> GUARD_BITS) & 0b00001111
     exp_bits = (res_exp + 4) & 0b00000111
     return (res_sign << 7) | (exp_bits << 4) | mant_bits
 
 
-# Alias: cpu.py veya ekip arkadaşın add adını ararsa doğrudan kullanabilir
 add = add_float8_bitwise
 
 
-# Tests (textbook p.65-68)
 if __name__ == "__main__":
     ornekler = ["01001010", "01101101", "00111001", "11011100", "10101011"]
     for b in ornekler:
@@ -149,13 +139,13 @@ if __name__ == "__main__":
             print(f"encode({val}) -> FLOAT OVERFLOW")
 
     add_testleri = [
-        ("01101010", "00101000"),  # 2.5 + 0.125 -> kesme ile 2.5 (01101010)
-        ("00101000", "00101000"),  # 0.125 + 0.125 -> 0.25 (00111000)
-        ("00111000", "01101010"),  # 0.25 + 2.5 -> 2.75 (01101011)
-        ("11101010", "10101000"),  # -2.5 + (-0.125) -> -2.5 (11101010)
-        ("01111100", "01111100"),  # overflow testi
-        ("01101011", "11101010"),  # zıt işaret: 2.75 + (-2.5) = 0.25 -> 00111000
-        ("01101010", "11101010"),  # zıt işaret eşit büyüklük: 2.5 + (-2.5) -> 00000000
+        ("01101010", "00101000"),
+        ("00101000", "00101000"),
+        ("00111000", "01101010"),
+        ("11101010", "10101000"),
+        ("01111100", "01111100"),
+        ("01101011", "11101010"),
+        ("01101010", "11101010"),
     ]
     for a, b in add_testleri:
         try:
