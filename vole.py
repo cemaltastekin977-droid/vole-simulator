@@ -26,6 +26,13 @@ def main():
     print("OUTPUT:")
     for line in cpu.output:
         print(f"  {line}")
+    print("FINAL STATE:")
+    print(f"  {result}")
+    regs = []
+    for i in range(16):
+        regs.append(f"R{i:X}={cpu.registers[i]:02X}")
+    print("  " + " ".join(regs[:8]))
+    print("  " + " ".join(regs[8:]))
 
 if __name__ == "__main__":
     main()
