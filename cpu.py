@@ -1,5 +1,6 @@
 # cpu.py - Registers, PC, IR, fetch-decode-execute cycle (Role B: Ali Haydar Türkmenoğlu)
 # Op-codes: 4, 5, 7, 8, 9, A, B, C, invalid op-code, step limit (1000)
+from memory import execute_memory_op
 class CPU:
     def __init__(self, memory, start: int = 0):
         self.memory = memory
@@ -26,8 +27,10 @@ class CPU:
 
             steps += 1
             self.trace.append(f"PC={current_pc:02X} IR={self.ir:04X} OP={opcode:01X} R={r:01X} S={s:01X} T={t:01X} XY={xy:02X}")
+            if opcode in (0x1, 0x2, 0x3, 0xD, 0xE, 0xF):
+                effect = execute_memory_op(self, self.ir)
 
-            if opcode == 0x4:
+            elif opcode == 0x4:
                 # 40RS: R register'ını S register'ına kopyala
                 self.registers[s] = self.registers[r]
             elif opcode == 0x5:
