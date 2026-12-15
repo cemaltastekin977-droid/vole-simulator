@@ -1,5 +1,3 @@
-# cpu.py - Registers, PC, IR, fetch-decode-execute cycle (Role B: Ali Haydar Türkmenoğlu)
-# Op-codes: 4, 5, 6, 7, 8, 9, A, B, C, invalid op-code, step limit (1000)
 from float8 import add_float8_bitwise
 from memory import execute_memory_op
 
@@ -96,11 +94,9 @@ class CPU:
                     effect = _append_effect(effect, str(mem_effect))
 
             elif opcode == 0x4:
-                # 40RS: S register'ındaki değeri T register'ına kopyala
                 self.registers[t] = self.registers[s] & 0xFF
                 effect = _append_effect(effect, f"R{t:X}={self.registers[t]:02X}")
             elif opcode == 0x5:
-                # 5RST: S + T (ikiye tümleyen 8-bit) -> R; taşmada programı durdurma
                 val_s = self.registers[s] & 0xFF
                 val_t = self.registers[t] & 0xFF
                 signed_s = val_s - 0x100 if val_s >= 0x80 else val_s
@@ -111,7 +107,6 @@ class CPU:
                 if signed_sum < -128 or signed_sum > 127:
                     effect = _append_effect(effect, "OVERFLOW")
             elif opcode == 0x6:
-                # 6RST: S + T (floating-point) -> R
                 try:
                     self.registers[r] = add_float8_bitwise(self.registers[s], self.registers[t]) & 0xFF
                     effect = _append_effect(effect, f"R{r:X}={self.registers[r]:02X}")
@@ -120,19 +115,15 @@ class CPU:
                     self.trace.append((self.steps, current_pc, self.ir, asm, effect))
                     return f"FLOAT OVERFLOW at PC={current_pc:02X}"
             elif opcode == 0x7:
-                # 7RST: S OR T -> R
                 self.registers[r] = (self.registers[s] | self.registers[t]) & 0xFF
                 effect = _append_effect(effect, f"R{r:X}={self.registers[r]:02X}")
             elif opcode == 0x8:
-                # 8RST: S AND T -> R
                 self.registers[r] = (self.registers[s] & self.registers[t]) & 0xFF
                 effect = _append_effect(effect, f"R{r:X}={self.registers[r]:02X}")
             elif opcode == 0x9:
-                # 9RST: S XOR T -> R
                 self.registers[r] = (self.registers[s] ^ self.registers[t]) & 0xFF
                 effect = _append_effect(effect, f"R{r:X}={self.registers[r]:02X}")
             elif opcode == 0xA:
-                # A0RX: R register'ını X (t) kez sağa bit döndür (8-bit)
                 val = self.registers[r] & 0xFF
                 shift = t & 0x7
                 for _ in range(shift):
@@ -140,11 +131,9 @@ class CPU:
                 self.registers[r] = val
                 effect = _append_effect(effect, f"R{r:X}={self.registers[r]:02X}")
             elif opcode == 0xB:
-                # BRXY: R == R0 ise PC = XY
                 if self.registers[r] == self.registers[0]:
                     self.pc = xy & 0xFF
             elif opcode == 0xC:
-                # C000: HALT
                 self.trace.append((self.steps, current_pc, self.ir, asm, effect))
                 return f"HALT at PC={current_pc:02X}"
             elif opcode == 0xF:
