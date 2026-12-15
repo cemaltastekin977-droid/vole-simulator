@@ -1,18 +1,22 @@
 # cpu.py - Registers, PC, IR, fetch-decode-execute cycle (Role B: Ali Haydar Türkmenoğlu)
-# Op-codes: 4, 5, 7, 8, 9, A, B, C, invalid op-code, step limit (1000)
+# Op-codes: 4, 5, 6, 7, 8, 9, A, B, C, invalid op-code, step limit (1000)
+from float8 import add_float8_bitwise
 from memory import execute_memory_op
+
+
 class CPU:
     def __init__(self, memory, start: int = 0):
         self.memory = memory
-        self.registers = [0] * 16  
-        self.pc = start             
-        self.ir = 0                 
-        self.output = []            
-        self.trace = []             
+        self.registers = [0] * 16
+        self.pc = start
+        self.ir = 0
+        self.steps = 0
+        self.output = []
+        self.trace = []
 
     def run(self):
-        steps = 0
-        while steps < 1000:
+        self.steps = 0
+        while self.steps < 1000:
             current_pc = self.pc
             high_byte = self.memory.read(self.pc)
             low_byte = self.memory.read(self.pc + 1)
@@ -25,13 +29,17 @@ class CPU:
             t = self.ir & 0xF
             xy = self.ir & 0xFF
 
-            steps += 1
-            self.trace.append(f"PC={current_pc:02X} IR={self.ir:04X} OP={opcode:01X} R={r:01X} S={s:01X} T={t:01X} XY={xy:02X}")
+            self.steps += 1
+            self.trace.append(
+                f"PC={current_pc:02X} IR={self.ir:04X} OP={opcode:01X} R={r:01X} S={s:01X} T={t:01X} XY={xy:02X}"
+            )
             if opcode in (0x1, 0x2, 0x3, 0xD, 0xE, 0xF):
                 effect = execute_memory_op(self, self.ir)
+                if effect:
+                    self.trace[-1] += f" | {effect}"
 
             elif opcode == 0x4:
-                # 40RS: R register'ını S register'ına kopyala
+                # 40RS: S register'ındaki değeri T register'ına kopyala
                 self.registers[t] = self.registers[s]
             elif opcode == 0x5:
                 # 5RST: S + T (ikiye tümleyen 8-bit) -> R; taşmada programı durdurma
@@ -43,6 +51,9 @@ class CPU:
                 self.registers[r] = signed_sum & 0xFF
                 if signed_sum < -128 or signed_sum > 127:
                     self.trace.append(f"OVERFLOW at PC={current_pc:02X}")
+            elif opcode == 0x6:
+                # 6RST: S + T (floating-point) -> R
+                self.registers[r] = add_float8_bitwise(self.registers[s], self.registers[t]) & 0xFF
             elif opcode == 0x7:
                 # 7RST: S OR T -> R
                 self.registers[r] = (self.registers[s] | self.registers[t]) & 0xFF
