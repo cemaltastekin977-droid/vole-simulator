@@ -4,6 +4,16 @@ from float8 import add_float8_bitwise
 from memory import execute_memory_op
 
 
+def _format_out_mode(mode: int) -> str:
+    modes = {
+        0x0: "as hex",
+        0x1: "as signed",
+        0x2: "as char",
+        0x3: "as float",
+    }
+    return modes.get(mode, "")
+
+
 def disassemble(ir: int) -> str:
     opcode = (ir >> 12) & 0xF
     r = (ir >> 8) & 0xF
@@ -36,11 +46,12 @@ def disassemble(ir: int) -> str:
     if opcode == 0xC:
         return "HALT"
     if opcode == 0xD:
-        return f"IN R{r:X}"
+        return f"LOAD R{r:X} <- [R{t:X}]"
     if opcode == 0xE:
-        return f"OUT R{r:X} as signed"
+        return f"STORE [R{t:X}] <- R{r:X}"
     if opcode == 0xF:
-        return f"NOP ({ir:04X})"
+        suffix = _format_out_mode(t)
+        return f"OUT R{r:X} {suffix}".strip()
     return f"UNK ({ir:04X})"
 
 
@@ -79,14 +90,15 @@ class CPU:
             asm = disassemble(self.ir)
             effect = ""
 
-            if opcode in (0x1, 0x2, 0x3, 0xD, 0xE, 0xF):
+            if opcode in (0x1, 0x2, 0x3, 0xD, 0xE):
                 mem_effect = execute_memory_op(self, self.ir)
                 if mem_effect:
                     effect = _append_effect(effect, str(mem_effect))
 
             elif opcode == 0x4:
                 # 40RS: S register'ındaki değeri T register'ına kopyala
-                self.registers[t] = self.registers[s]
+                self.registers[t] = self.registers[s] & 0xFF
+                effect = _append_effect(effect, f"R{t:X}={self.registers[t]:02X}")
             elif opcode == 0x5:
                 # 5RST: S + T (ikiye tümleyen 8-bit) -> R; taşmada programı durdurma
                 val_s = self.registers[s] & 0xFF
@@ -95,12 +107,14 @@ class CPU:
                 signed_t = val_t - 0x100 if val_t >= 0x80 else val_t
                 signed_sum = signed_s + signed_t
                 self.registers[r] = signed_sum & 0xFF
+                effect = _append_effect(effect, f"R{r:X}={self.registers[r]:02X}")
                 if signed_sum < -128 or signed_sum > 127:
                     effect = _append_effect(effect, "OVERFLOW")
             elif opcode == 0x6:
                 # 6RST: S + T (floating-point) -> R
                 try:
                     self.registers[r] = add_float8_bitwise(self.registers[s], self.registers[t]) & 0xFF
+                    effect = _append_effect(effect, f"R{r:X}={self.registers[r]:02X}")
                 except (OverflowError, ValueError, ArithmeticError):
                     effect = _append_effect(effect, "FLOAT OVERFLOW")
                     self.trace.append((self.steps, current_pc, self.ir, asm, effect))
@@ -108,12 +122,15 @@ class CPU:
             elif opcode == 0x7:
                 # 7RST: S OR T -> R
                 self.registers[r] = (self.registers[s] | self.registers[t]) & 0xFF
+                effect = _append_effect(effect, f"R{r:X}={self.registers[r]:02X}")
             elif opcode == 0x8:
                 # 8RST: S AND T -> R
                 self.registers[r] = (self.registers[s] & self.registers[t]) & 0xFF
+                effect = _append_effect(effect, f"R{r:X}={self.registers[r]:02X}")
             elif opcode == 0x9:
                 # 9RST: S XOR T -> R
                 self.registers[r] = (self.registers[s] ^ self.registers[t]) & 0xFF
+                effect = _append_effect(effect, f"R{r:X}={self.registers[r]:02X}")
             elif opcode == 0xA:
                 # A0RX: R register'ını X (t) kez sağa bit döndür (8-bit)
                 val = self.registers[r] & 0xFF
@@ -121,6 +138,7 @@ class CPU:
                 for _ in range(shift):
                     val = ((val >> 1) | ((val & 0x1) << 7)) & 0xFF
                 self.registers[r] = val
+                effect = _append_effect(effect, f"R{r:X}={self.registers[r]:02X}")
             elif opcode == 0xB:
                 # BRXY: R == R0 ise PC = XY
                 if self.registers[r] == self.registers[0]:
@@ -129,6 +147,10 @@ class CPU:
                 # C000: HALT
                 self.trace.append((self.steps, current_pc, self.ir, asm, effect))
                 return f"HALT at PC={current_pc:02X}"
+            elif opcode == 0xF:
+                mem_effect = execute_memory_op(self, self.ir)
+                if mem_effect:
+                    effect = _append_effect(effect, str(mem_effect))
             else:
                 self.trace.append((self.steps, current_pc, self.ir, asm, effect))
                 return f"INVALID INSTRUCTION at PC={current_pc:02X}"
