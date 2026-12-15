@@ -1,0 +1,11 @@
+; float_overflow: zit isaret, sifir ve tasma (kitap s. 66, proje kural 6)
+00: 216A ; R1 <- pozitif bir sayi (2.5 -> 01101010 = 6A)
+02: 22CC ; R2 <- negatif bir sayi (-0.75 -> 11001100 = CC)
+04: 6312 ; R3 <- R1 + R2       (zit isaretli toplama)
+06: F303 ; R3'u float yazdir
+08: 24EA ; R4 <- R1'in negatifi (-2.5 -> 11101010 = EA)
+0A: 6514 ; R5 <- R1 + R4       (sonuc sifir olmali)
+0C: F503 ; R5'i float yazdir
+0E: 267C ; R6 <- buyuk bir sayi (us 111 / +3 -> 01111100 = 7C)
+10: 6766 ; R7 <- R6 + R6       (tasma, program burada durmali)
+12: C000 ; buraya hic ulasilmamali
