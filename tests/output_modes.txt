@@ -1,0 +1,15 @@
+; output_modes: veri satirlari, F'nin 4 modu ve --start
+00: 7F     ; en buyuk pozitif (isaretli)
+01: 80     ; en kucuk negatif (isaretli)
+02: 41     ; ASCII karakter
+03: 5C     ; float
+10: 1100   ; R1 <- [00]
+12: F101   ; print R1 as signed
+14: 1201   ; R2 <- [01]
+16: F201   ; print R2 as signed
+18: 1302   ; R3 <- [02]
+1A: F302   ; print R3 as char
+1C: 1403   ; R4 <- [03]
+1E: F403   ; print R4 as float
+20: F100   ; print R1 as hex
+22: C000   ; HALT

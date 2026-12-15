@@ -1,0 +1,9 @@
+; memory_indirect: D/E ile dolayli okuma-yazma ve kendini degistiren kod
+00: 2140   ; R1 <- 40
+02: D201   ; R2 <- [R1]
+04: F200   ; print R2 as hex
+06: 23C0   ; R3 <- C0
+08: 240C   ; R4 <- 0C
+0A: E304   ; [R4] <- R3   (0C'deki komutun ilk baytini C0 yap)
+0C: F100   ; print R1 as hex (bu komut calismamali)
+40: A7     ; veri
