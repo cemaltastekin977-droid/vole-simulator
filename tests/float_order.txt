@@ -1,0 +1,10 @@
+; float_order: 2 1/2 + 1/8 + 1/8 iki farkli sirayla (kitap s. 67-68)
+00: 216A ; R1 <- 2 1/2
+02: 2228 ; R2 <- 1/8
+04: 6312 ; R3 <- R1 + R2    (buyukten baslayarak, 1. adim)
+06: 6332 ; R3 <- R3 + R2    (2. adim)
+08: 6422 ; R4 <- R2 + R2    (kucuklerden baslayarak, 1. adim)
+0A: 6441 ; R4 <- R4 + R1    (2. adim)
+0C: F303 ; R3'u float olarak yazdir
+0E: F403 ; R4'u float olarak yazdir
+10: C000
