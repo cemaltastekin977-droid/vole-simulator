@@ -41,6 +41,12 @@ def main():
     print("OUTPUT:")
     for line in cpu.output:
         print(f"  {line}")
+    if trace:
+        print("TRACE:")
+        print("  STEP PC IR    INSTRUCTION            EFFECT")
+        for step, pc, ir, asm, effect in cpu.trace:
+            line = f"{step:6d} {pc:02X} {ir:04X}  {asm:<23}{effect}"
+            print(line.rstrip())
     print("FINAL STATE:")
     print(f"  {result} after {cpu.steps} steps")
     regs = []
