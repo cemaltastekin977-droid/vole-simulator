@@ -4,6 +4,46 @@ from float8 import add_float8_bitwise
 from memory import execute_memory_op
 
 
+def disassemble(ir: int) -> str:
+    opcode = (ir >> 12) & 0xF
+    r = (ir >> 8) & 0xF
+    s = (ir >> 4) & 0xF
+    t = ir & 0xF
+    xy = ir & 0xFF
+
+    if opcode == 0x1:
+        return f"LOAD R{r:X} <- [{xy:02X}]"
+    if opcode == 0x2:
+        return f"LOAD R{r:X} <- {xy:02X}"
+    if opcode == 0x3:
+        return f"STORE [{xy:02X}] <- R{r:X}"
+    if opcode == 0x4:
+        return f"MOVE R{t:X} <- R{s:X}"
+    if opcode == 0x5:
+        return f"ADD_I R{r:X} <- R{s:X} + R{t:X}"
+    if opcode == 0x6:
+        return f"ADD_F R{r:X} <- R{s:X} + R{t:X}"
+    if opcode == 0x7:
+        return f"OR R{r:X} <- R{s:X} | R{t:X}"
+    if opcode == 0x8:
+        return f"AND R{r:X} <- R{s:X} & R{t:X}"
+    if opcode == 0x9:
+        return f"XOR R{r:X} <- R{s:X} ^ R{t:X}"
+    if opcode == 0xA:
+        return f"ROR R{r:X}, {t:X}"
+    if opcode == 0xB:
+        return f"JMPEQ R{r:X}==R0 -> {xy:02X}"
+    if opcode == 0xC:
+        return "HALT"
+    if opcode == 0xD:
+        return f"IN R{r:X}"
+    if opcode == 0xE:
+        return f"OUT R{r:X}"
+    if opcode == 0xF:
+        return f"NOP ({ir:04X})"
+    return f"UNK ({ir:04X})"
+
+
 class CPU:
     def __init__(self, memory, start: int = 0):
         self.memory = memory
@@ -30,9 +70,13 @@ class CPU:
             xy = self.ir & 0xFF
 
             self.steps += 1
-            self.trace.append(
-                f"PC={current_pc:02X} IR={self.ir:04X} OP={opcode:01X} R={r:01X} S={s:01X} T={t:01X} XY={xy:02X}"
+            asm = disassemble(self.ir)
+            line = (
+                f"#{self.steps:<4d} | PC={current_pc:02X} | IR={self.ir:04X} | "
+                f"OP={opcode:X} | {self.ir:04X} -> {asm:<22}"
             )
+            self.trace.append(line)
+
             if opcode in (0x1, 0x2, 0x3, 0xD, 0xE, 0xF):
                 effect = execute_memory_op(self, self.ir)
                 if effect:
@@ -53,7 +97,10 @@ class CPU:
                     self.trace.append(f"OVERFLOW at PC={current_pc:02X}")
             elif opcode == 0x6:
                 # 6RST: S + T (floating-point) -> R
-                self.registers[r] = add_float8_bitwise(self.registers[s], self.registers[t]) & 0xFF
+                try:
+                    self.registers[r] = add_float8_bitwise(self.registers[s], self.registers[t]) & 0xFF
+                except (OverflowError, ValueError, ArithmeticError):
+                    return f"FLOAT OVERFLOW at PC={current_pc:02X}"
             elif opcode == 0x7:
                 # 7RST: S OR T -> R
                 self.registers[r] = (self.registers[s] | self.registers[t]) & 0xFF
@@ -80,4 +127,4 @@ class CPU:
             else:
                 return f"INVALID INSTRUCTION at PC={current_pc:02X}"
 
-        return "STEP LIMIT REACHED"
+        return f"STEP LIMIT REACHED at PC={self.pc:02X}"
