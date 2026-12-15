@@ -13,6 +13,21 @@ def main():
         return
     filename = args[0]
     trace = "--trace" in args
+    start = 0
+    if "--start" in args:
+        i = args.index("--start")
+        if i + 1 >= len(args):
+            print("Error: --start needs an address, e.g. --start 10")
+            return
+        start_text = args[i + 1]
+        if len(start_text) != 2:
+            print(f"Error: invalid start address '{start_text}'")
+            return
+        try:
+            start = int(start_text, 16)
+        except ValueError:
+            print(f"Error: invalid start address '{start_text}'")
+            return
     memory = Memory()
     errors = load_program(memory, filename)
     if errors:
@@ -21,13 +36,13 @@ def main():
             print(f"  {e}")
         print(f"{len(errors)} error(s) found. Program not run.")
         return
-    cpu = CPU(memory)
+    cpu = CPU(memory, start)
     result = cpu.run()
     print("OUTPUT:")
     for line in cpu.output:
         print(f"  {line}")
     print("FINAL STATE:")
-    print(f"  {result}")
+    print(f"  {result} after {cpu.steps} steps")
     regs = []
     for i in range(16):
         regs.append(f"R{i:X}={cpu.registers[i]:02X}")
