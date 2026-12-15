@@ -20,9 +20,9 @@ def disassemble(ir: int) -> str:
     if opcode == 0x4:
         return f"MOVE R{t:X} <- R{s:X}"
     if opcode == 0x5:
-        return f"ADD_I R{r:X} <- R{s:X} + R{t:X}"
+        return f"ADD R{r:X} <- R{s:X} + R{t:X}"
     if opcode == 0x6:
-        return f"ADD_F R{r:X} <- R{s:X} + R{t:X}"
+        return f"FADD R{r:X} <- R{s:X} + R{t:X}"
     if opcode == 0x7:
         return f"OR R{r:X} <- R{s:X} | R{t:X}"
     if opcode == 0x8:
@@ -38,10 +38,16 @@ def disassemble(ir: int) -> str:
     if opcode == 0xD:
         return f"IN R{r:X}"
     if opcode == 0xE:
-        return f"OUT R{r:X}"
+        return f"OUT R{r:X} as signed"
     if opcode == 0xF:
         return f"NOP ({ir:04X})"
     return f"UNK ({ir:04X})"
+
+
+def _append_effect(effect: str, note: str) -> str:
+    if not note:
+        return effect
+    return f"{effect}; {note}" if effect else note
 
 
 class CPU:
@@ -71,16 +77,12 @@ class CPU:
 
             self.steps += 1
             asm = disassemble(self.ir)
-            line = (
-                f"#{self.steps:<4d} | PC={current_pc:02X} | IR={self.ir:04X} | "
-                f"OP={opcode:X} | {self.ir:04X} -> {asm:<22}"
-            )
-            self.trace.append(line)
+            effect = ""
 
             if opcode in (0x1, 0x2, 0x3, 0xD, 0xE, 0xF):
-                effect = execute_memory_op(self, self.ir)
-                if effect:
-                    self.trace[-1] += f" | {effect}"
+                mem_effect = execute_memory_op(self, self.ir)
+                if mem_effect:
+                    effect = _append_effect(effect, str(mem_effect))
 
             elif opcode == 0x4:
                 # 40RS: S register'ındaki değeri T register'ına kopyala
@@ -94,12 +96,14 @@ class CPU:
                 signed_sum = signed_s + signed_t
                 self.registers[r] = signed_sum & 0xFF
                 if signed_sum < -128 or signed_sum > 127:
-                    self.trace.append(f"OVERFLOW at PC={current_pc:02X}")
+                    effect = _append_effect(effect, "OVERFLOW")
             elif opcode == 0x6:
                 # 6RST: S + T (floating-point) -> R
                 try:
                     self.registers[r] = add_float8_bitwise(self.registers[s], self.registers[t]) & 0xFF
                 except (OverflowError, ValueError, ArithmeticError):
+                    effect = _append_effect(effect, "FLOAT OVERFLOW")
+                    self.trace.append((self.steps, current_pc, self.ir, asm, effect))
                     return f"FLOAT OVERFLOW at PC={current_pc:02X}"
             elif opcode == 0x7:
                 # 7RST: S OR T -> R
@@ -123,8 +127,12 @@ class CPU:
                     self.pc = xy & 0xFF
             elif opcode == 0xC:
                 # C000: HALT
+                self.trace.append((self.steps, current_pc, self.ir, asm, effect))
                 return f"HALT at PC={current_pc:02X}"
             else:
+                self.trace.append((self.steps, current_pc, self.ir, asm, effect))
                 return f"INVALID INSTRUCTION at PC={current_pc:02X}"
+
+            self.trace.append((self.steps, current_pc, self.ir, asm, effect))
 
         return f"STEP LIMIT REACHED at PC={self.pc:02X}"
