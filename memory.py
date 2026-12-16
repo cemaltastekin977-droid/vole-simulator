@@ -28,9 +28,9 @@ class Memory:
 def load_program(memory, filename):
     errors = []
     try:
-        f = open(filename)
-    except FileNotFoundError:
-        errors.append(f"File not found: '{filename}'")
+        f = open(filename, encoding="utf-8", errors="replace")
+    except OSError:
+        errors.append(f"Cannot open file: '{filename}'")
         return errors
     with f:
         for line_no, line in enumerate(f, start=1):
@@ -45,6 +45,9 @@ def load_program(memory, filename):
             value_text = value_text.strip()
             if len(addr_text) != 2:
                 errors.append(f"Line {line_no}: invalid address '{text}'")
+                continue
+            if not all(c in "0123456789ABCDEFabcdef" for c in addr_text + value_text):
+                errors.append(f"Line {line_no}: invalid hex value '{text}'")
                 continue
             try:
                 addr = int(addr_text, 16)

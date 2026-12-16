@@ -7,6 +7,7 @@ from cpu import CPU
 
 
 def main():
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     args = sys.argv[1:]
     if len(args) == 0:
         print("Usage: python vole.py program.txt [--trace] [--start XY]")
