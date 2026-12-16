@@ -7,13 +7,17 @@ COE101 Introduction to Computer Engineering – Final Project (Fall 2026-2027)
 
 | Role | Member | Files | Responsibilities |
 |------|--------|-------|------------------|
-| A · Memory and loader | Engin Gökce| memory.py, vole.py | Memory, file reading with error messages, --start, final-state printout, op-codes 1, 2, 3, D, E, F |
+| A · Memory and loader | Engin Gökce | memory.py, vole.py | Memory, file reading with error messages, --start, final-state printout, op-codes 1, 2, 3, D, E, F |
 | B · CPU core | Ali Haydar Türkmenoğlu | cpu.py | Registers, PC, IR, fetch–decode–execute loop, disassembler, trace lines, op-codes 4, 5, 7, 8, 9, A, B, C, invalid op-code, step limit |
 | C · Floating point and testing | Cemal Taştekin | float8.py, tests/ | 8-bit float encode/decode, op-code 6, overflow, automatic test runner, test report |
 
 ## Usage
 
     python vole.py program.txt [--trace] [--start XY]
+
+Run all tests:
+
+    python tests/run_tests.py
 
 ## Project Structure
 
@@ -24,41 +28,44 @@ COE101 Introduction to Computer Engineering – Final Project (Fall 2026-2027)
     tests/         - test programs with expected results + test runner
     samples/       - sample programs from the instructor
     docs/          - report and contribution log
-    ## Module Interfaces (team agreement)
 
-All values are Python `int` between 0 and 255 (one byte). Addresses are 0–255.
+## Module Interfaces
 
-### float8.py — Role C (Cemal)
+Registers, memory cells and addresses are Python `int` values between 0 and 255 (one byte).
 
-| Function | Input | Output | Used by |
-|----------|-------|--------|---------|
-| `float_add(a, b)` | two bytes | `(result_byte, overflow)` — `overflow` is `True` if exponent > 3 | cpu.py (op-code 6) |
-| `float_to_value(byte)` | one byte | Python `float` (only for printing) | cpu.py / vole.py (op-code F, X=3) |
+### float8.py (Role C, Cemal)
 
-### memory.py — Role A (Engin)
+| Function | Input | Output |
+|----------|-------|--------|
+| `add_float8_bitwise(byte_a, byte_b)` | two bytes | result byte; raises `OverflowError` if the exponent is above 3 |
+| `decode_float8_bitwise(byte_val)` | one byte | Python `float`, only for printing (op-code F, X=3) |
+| `encode_float8_bitwise(value)` | number | byte, truncated; raises `OverflowError` if the exponent is above 3 |
+| `extract_fields_bitwise(byte_val)` | one byte | `(sign, exponent bits, mantissa bits)` |
 
-| Function / class | Input | Output | Used by |
-|------------------|-------|--------|---------|
-| `Memory()` | – | 256 cells, all `0` | vole.py, cpu.py |
-| `memory.read(addr)` | address | byte | cpu.py |
-| `memory.write(addr, value)` | address, byte | – | cpu.py |
-| `memory.changed_cells()` | – | `{address: value}` of every changed cell | vole.py (final state) |
-| `load_program(filename)` | file path | `(memory, errors)` — `errors` is a list of `(line_number, message)`; empty if file is valid | vole.py |
+### memory.py (Role A, Engin)
 
-### cpu.py — Role B (Ali)
+| Function / class | Input | Output |
+|------------------|-------|--------|
+| `Memory()` | - | 256 cells, all `0` |
+| `memory.read(addr)` | address | byte |
+| `memory.write(addr, value)` | address, byte | - (records the cell if its value changed) |
+| `memory.load_byte(addr, value)` | address, byte | - (used by the loader, not recorded as a change) |
+| `memory.dirty_addrs` | - | set of addresses changed while the program ran |
+| `load_program(memory, filename)` | Memory object, file path | list of error messages; empty if the file is valid |
+| `execute_memory_op(cpu, ir)` | CPU object, instruction | effect text for the trace (op-codes 1, 2, 3, D, E, F) |
 
-| Function / class | Input | Output | Used by |
-|------------------|-------|--------|---------|
-| `CPU(memory, start=0)` | Memory object, start address | – | vole.py |
-| `cpu.run()` | – | stop reason: `"HALT"`, `"STEP LIMIT REACHED"`, `"INVALID INSTRUCTION"` or `"FLOAT OVERFLOW"` | vole.py |
-| `cpu.registers` | – | list of 16 bytes | vole.py (final state) |
-| `cpu.pc` | – | byte | vole.py (final state) |
-| `cpu.output` | – | list of strings printed by op-code F | vole.py |
-| `cpu.trace` | – | list of trace lines (one per step) | vole.py (`--trace`) |
-| `disassemble(ir)` | 2-byte instruction as int | string, e.g. `"ADD R2 <- R0 + R1"` | cpu.py (trace) |
+### cpu.py (Role B, Ali)
 
-### vole.py — Role A (Engin)
+| Function / class | Input | Output |
+|------------------|-------|--------|
+| `CPU(memory, start=0)` | Memory object, start address | - |
+| `cpu.run()` | - | stop reason with PC, e.g. `"HALT at PC=0A"` |
+| `cpu.registers` | - | list of 16 bytes |
+| `cpu.steps` | - | number of executed steps |
+| `cpu.output` | - | list of strings produced by op-code F |
+| `cpu.trace` | - | list of `(step, pc, ir, asm, effect)` tuples |
+| `disassemble(ir)` | instruction as `int` | string, e.g. `"ADD R2 <- R0 + R1"` |
 
-Reads the command line (`program.txt`, `--trace`, `--start XY`), calls `load_program`, creates `CPU`, calls `run()`, then prints **OUTPUT**, **TRACE** (only with `--trace`) and **FINAL STATE** in the exact format of the expected-output video.
+### vole.py (Role A, Engin)
 
-> If anyone needs to change a name or return value, update this table first and tell the team.
+Reads the command line, calls `load_program`, creates the `CPU`, calls `run()`, then prints **OUTPUT**, **TRACE** (only with `--trace`) and **FINAL STATE**.
